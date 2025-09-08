@@ -4,11 +4,50 @@ import { useState } from "react";
 import { Calendar as BigCalendar, dateFnsLocalizer } from "react-big-calendar";
 import { format, parse, startOfWeek, getDay } from "date-fns";
 import "react-big-calendar/lib/css/react-big-calendar.css";
+import {DndContext} from '@dnd-kit/core';
+
+import {Droppable} from './Droppable';
+import {Draggable} from './Draggable';
+
+import React, {useState} from 'react';
+import {DndContext} from '@dnd-kit/core';
+
+import {Droppable} from './Droppable';
+import {Draggable} from './Draggable';
+
+function App() {
+  const containers = ['A', 'B', 'C'];
+  const [parent, setParent] = useState(null);
+  const draggableMarkup = (
+    <Draggable id="draggable">Drag me</Draggable>
+  );
+
+  return (
+    <DndContext onDragEnd={handleDragEnd}>
+      {parent === null ? draggableMarkup : null}
+
+      {containers.map((id) => (
+        // We updated the Droppable component so it would accept an `id`
+        // prop and pass it to `useDroppable`
+        <Droppable key={id} id={id}>
+          {parent === id ? draggableMarkup : 'Drop here'}
+        </Droppable>
+      ))}
+    </DndContext>
+  );
+
+  function handleDragEnd(event) {
+    const {over} = event;
+
+    // If the item is dropped over a container, set it as the parent
+    // otherwise reset the parent to `null`
+    setParent(over ? over.id : null);
+  }
+};
 
 type Vehicle = { id: number; name: string; odometer: number };
 type Reservation = { vehicleId: number; user: string; start: Date; end: Date };
 
-// date-fns localizer
 const locales = {};
 const localizer = dateFnsLocalizer({
   format,
@@ -20,9 +59,9 @@ const localizer = dateFnsLocalizer({
 
 export default function VehicleDashboard() {
   const [vehicles, setVehicles] = useState<Vehicle[]>([
-    { id: 1, name: "Tesla Model Y", odometer: 14230 },
-    { id: 2, name: "Kia EV6 GT-Line", odometer: 9830 },
-    { id: 3, name: "Ford F-150 Lightning", odometer: 22050 },
+    { id: 1, name: "test1", odometer: 14230 },
+    { id: 2, name: "test2", odometer: 9830 },
+    { id: 3, name: "test3", odometer: 22050 },
   ]);
 
   const [reservations, setReservations] = useState<Reservation[]>([]);
@@ -67,7 +106,6 @@ export default function VehicleDashboard() {
     <div className="min-h-screen p-6 bg-gray-50">
       <h1 className="text-2xl font-bold mb-6">Vehicle Dashboard</h1>
 
-      {/* Reservation Form */}
       <div className="max-w-lg mb-6 p-4 bg-white shadow rounded">
         <h2 className="text-xl font-semibold mb-4">Make a Reservation</h2>
         <select
@@ -111,8 +149,9 @@ export default function VehicleDashboard() {
           Reserve
         </button>
       </div>
+          {/* </div><div className="mpb-6 p-4 bg-white shadow rounded"> */}
+          
 
-      {/* Calendar View */}
       <div className="bg-white p-4 shadow rounded">
         <BigCalendar localizer={localizer} events={events} startAccessor="start" endAccessor="end" style={{ height: 500 }} defaultView="week" />
       </div>
